@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arisan Syariah - Spin Online</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      text-align: center;
+      padding: 30px 15px;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px #0001;
+    }
+    h1 { color: #087f5b; }
+    textarea {
+      width: 95%;
+      height: 130px;
+      padding: 10px;
+      margin: 12px 0;
+    }
+    button {
+      background: #087f5b;
+      color: white;
+      border: 0;
+      padding: 12px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #hasil {
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ARISAN SYARIAH</h1>
+    <p>Pelotingan Arisan Online</p>
+    <h3>Daftar Peserta</h3>
+    <textarea id="peserta" placeholder="Masukkan nama peserta, satu nama setiap baris"></textarea>
+    <br>
+    <button onclick="mulaiSpin()">MULAI SPIN</button>
+    <div id="hasil">Pemenang akan muncul di sini</div>
+  </div>
+
+  <script>
+    function mulaiSpin() {
+      const nama = document.getElementById("peserta").value
+        .split("\n").map(n => n.trim()).filter(n => n);
+      if (nama.length < 2) {
+        alert("Masukkan minimal 2 nama peserta.");
+        return;
+      }
+      const pemenang = nama[Math.floor(Math.random() * nama.length)];
+      document.getElementById("hasil").textContent =
+        "Pemenang: " + pemenang;
+    }
+  </script>
+</body>
+</html>
