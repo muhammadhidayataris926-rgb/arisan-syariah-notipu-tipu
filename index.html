@@ -1,70 +1,268 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arisan Syariah - Spin Online</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      text-align: center;
-      padding: 30px 15px;
-      color: #1e293b;
-    }
-    .container {
-      max-width: 600px;
-      margin: auto;
-      background: white;
-      padding: 25px;
-      border-radius: 16px;
-      box-shadow: 0 4px 15px #0001;
-    }
-    h1 { color: #087f5b; }
-    textarea {
-      width: 95%;
-      height: 130px;
-      padding: 10px;
-      margin: 12px 0;
-    }
-    button {
-      background: #087f5b;
-      color: white;
-      border: 0;
-      padding: 12px 25px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    #hasil {
-      font-size: 22px;
-      font-weight: bold;
-      margin-top: 20px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arisan Syariah - Spin Online</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+  text-align: center;
+}
+.container {
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000012;
+}
+h1 { color: #126b55; }
+textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 22px;
+  margin: 8px;
+  background: #138a72;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled { opacity: .5; cursor: not-allowed; }
+.wheel-wrap {
+  position: relative;
+  width: min(100%, 420px);
+  margin: 25px auto;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pointer {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 0;
+  height: 0;
+  border-left: 17px solid transparent;
+  border-right: 17px solid transparent;
+  border-top: 35px solid #dc2626;
+}
+#winner {
+  font-size: 23px;
+  font-weight: bold;
+  color: #126b55;
+  margin: 20px 0;
+}
+#history {
+  text-align: left;
+  padding-left: 25px;
+}
+.note { color: #64748b; font-size: 14px; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>ARISAN SYARIAH</h1>
-    <p>Pelotingan Arisan Online</p>
-    <h3>Daftar Peserta</h3>
-    <textarea id="peserta" placeholder="Masukkan nama peserta, satu nama setiap baris"></textarea>
-    <br>
-    <button onclick="mulaiSpin()">MULAI SPIN</button>
-    <div id="hasil">Pemenang akan muncul di sini</div>
+<div class="container">
+  <h1>ARISAN SYARIAH</h1>
+  <p>Pelotingan Arisan Online</p>
+
+  <h3>Daftar Peserta</h3>
+  <textarea id="names" placeholder="Masukkan nama peserta, satu nama setiap baris"></textarea>
+  <br>
+  <button id="prepare">Muat Peserta</button>
+
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="500" height="500"></canvas>
   </div>
 
-  <script>
-    function mulaiSpin() {
-      const nama = document.getElementById("peserta").value
-        .split("\n").map(n => n.trim()).filter(n => n);
-      if (nama.length < 2) {
-        alert("Masukkan minimal 2 nama peserta.");
-        return;
+  <button id="spin" disabled>MULAI SPIN</button>
+  <button id="reset">Reset</button>
+
+  <div id="winner">Pemenang akan muncul di sini</div>
+
+  <h3>Riwayat Pemenang</h3>
+  <ol id="history"></ol>
+  <p class="note">Pemenang yang sudah terpilih tidak akan dipilih kembali.</p>
+</div>
+
+<script>
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const namesInput = document.getElementById("names");
+const spinButton = document.getElementById("spin");
+const winnerText = document.getElementById("winner");
+const historyList = document.getElementById("history");
+
+let remaining = [];
+let history = [];
+let rotation = 0;
+let spinning = false;
+
+const colors = [
+  "#138a72", "#f59e0b", "#2563eb", "#db2777",
+  "#7c3aed", "#0891b2", "#65a30d", "#ea580c"
+];
+
+function drawWheel() {
+  const total = remaining.length;
+  ctx.clearRect(0, 0, 500, 500);
+
+  if (!total) {
+    ctx.beginPath();
+    ctx.arc(250, 250, 235, 0, Math.PI * 2);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fill();
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 22px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("Masukkan peserta", 250, 250);
+    return;
+  }
+
+  const arc = Math.PI * 2 / total;
+  ctx.save();
+  ctx.translate(250, 250);
+  ctx.rotate(rotation);
+
+  for (let i = 0; i < total; i++) {
+    const start = -Math.PI / 2 + i * arc;
+    const end = start + arc;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 235, start, end);
+    ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.fill();
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.rotate(start + arc / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "white";
+    ctx.font = "bold 16px Arial";
+    let label = remaining[i];
+    if (label.length > 18) label = label.slice(0, 16) + "...";
+    ctx.fillText(label, 215, 6);
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 35, 0, Math.PI * 2);
+  ctx.fillStyle = "white";
+  ctx.fill();
+  ctx.restore();
+}
+
+function loadParticipants() {
+  if (spinning) return;
+
+  const names = namesInput.value
+    .split("\n")
+    .map(name => name.trim())
+    .filter(name => name !== "");
+
+  if (names.length < 2) {
+    alert("Masukkan minimal dua nama peserta.");
+    return;
+  }
+
+  remaining = [...new Set(names)];
+  history = [];
+  historyList.innerHTML = "";
+  rotation = 0;
+  winnerText.textContent = "Peserta siap diputar!";
+  spinButton.disabled = false;
+  drawWheel();
+}
+
+function spin() {
+  if (spinning || remaining.length === 0) return;
+
+  spinning = true;
+  spinButton.disabled = true;
+
+  const selected = Math.floor(Math.random() * remaining.length);
+  const arc = Math.PI * 2 / remaining.length;
+  const desired = -(selected + 0.5) * arc;
+  const current = rotation % (Math.PI * 2);
+  const extra = 8 * Math.PI * 2;
+  const delta = extra + ((desired - current) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+  const startRotation = rotation;
+  const targetRotation = rotation + delta;
+  const duration = 5000;
+  const startTime = performance.now();
+
+  function animate(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 4);
+    rotation = startRotation + delta * ease;
+    drawWheel();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      rotation = targetRotation;
+      const winner = remaining[selected];
+      winnerText.textContent = "Pemenang: " + winner;
+      history.push(winner);
+
+      const item = document.createElement("li");
+      item.textContent = winner;
+      historyList.appendChild(item);
+
+      remaining.splice(selected, 1);
+      spinning = false;
+      spinButton.disabled = remaining.length === 0;
+      drawWheel();
+
+      if (remaining.length === 0) {
+        winnerText.textContent += " — Semua peserta sudah terpilih!";
       }
-      const pemenang = nama[Math.floor(Math.random() * nama.length)];
-      document.getElementById("hasil").textContent =
-        "Pemenang: " + pemenang;
     }
-  </script>
+  }
+
+  requestAnimationFrame(animate);
+}
+
+function resetAll() {
+  if (spinning) return;
+  remaining = [];
+  history = [];
+  rotation = 0;
+  namesInput.value = "";
+  historyList.innerHTML = "";
+  winnerText.textContent = "Pemenang akan muncul di sini";
+  spinButton.disabled = true;
+  drawWheel();
+}
+
+document.getElementById("prepare").addEventListener("click", loadParticipants);
+spinButton.addEventListener("click", spin);
+document.getElementById("reset").addEventListener("click", resetAll);
+
+drawWheel();
+</script>
 </body>
+  
 </html>
