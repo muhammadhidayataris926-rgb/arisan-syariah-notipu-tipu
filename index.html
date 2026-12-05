@@ -1,23 +1,3 @@
-<script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyB-z2fq8TqHk5HOBJXijjrVZtTvnx4vRxs",
-    authDomain: "arisanspinrealtime.firebaseapp.com",
-    databaseURL: "https://arisanspinrealtime-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "arisanspinrealtime",
-    storageBucket: "arisanspinrealtime.firebasestorage.app",
-    messagingSenderId: "806105133841",
-    appId: "1:806105133841:web:6d199beb6d001e0308d2b0"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-</script>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -25,263 +5,277 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Arisan Syariah - Spin Online</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  color: #1e293b;
-  text-align: center;
-}
-.container {
-  max-width: 650px;
-  margin: 20px auto;
-  padding: 25px;
-  background: white;
-  border-radius: 18px;
-  box-shadow: 0 5px 20px #00000012;
-}
-h1 { color: #126b55; }
-textarea {
-  width: 100%;
-  min-height: 120px;
-  padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 16px;
-}
-button {
-  border: 0;
-  border-radius: 9px;
-  padding: 13px 22px;
-  margin: 8px;
-  background: #138a72;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-button:disabled { opacity: .5; cursor: not-allowed; }
-.wheel-wrap {
-  position: relative;
-  width: min(100%, 420px);
-  margin: 25px auto;
-}
-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.pointer {
-  position: absolute;
-  top: -7px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  width: 0;
-  height: 0;
-  border-left: 17px solid transparent;
-  border-right: 17px solid transparent;
-  border-top: 35px solid #dc2626;
-}
-#winner {
-  font-size: 23px;
-  font-weight: bold;
-  color: #126b55;
-  margin: 20px 0;
-}
-#history {
-  text-align: left;
-  padding-left: 25px;
-}
-.note { color: #64748b; font-size: 14px; }
+:root{--green:#08785f;--dark:#075744;--gold:#f3b63f;--bg:#f1f5f9}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;font-family:Arial,sans-serif;background:linear-gradient(135deg,#e8f5ef,#f4f7fb);color:#18352e}
+.container{max-width:760px;margin:18px auto;padding:24px;background:#fff;border-radius:20px;box-shadow:0 12px 35px #1233}
+h1{margin:0;color:var(--green);letter-spacing:1px}
+.subtitle{color:#64748b;margin:8px 0 22px}
+.panel{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin:14px 0}
+input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;margin:6px 0 10px}
+textarea{min-height:120px;resize:vertical}
+button{border:0;border-radius:10px;padding:12px 18px;margin:5px;background:var(--green);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+button:hover{background:var(--dark)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#64748b}.danger{background:#b42318}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.wheel-wrap{position:relative;width:min(100%,440px);margin:24px auto}
+canvas{width:100%;height:auto;display:block}
+.pointer{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:36px solid #dc2626}
+#winner{font-size:clamp(19px,4vw,26px);font-weight:800;color:var(--green);min-height:34px;margin:18px 0}
+#history{text-align:left;padding-left:26px;line-height:1.8}
+.small{font-size:13px;color:#64748b}
+.status{font-size:13px;padding:8px 12px;border-radius:20px;display:inline-block;background:#e8f5ef;color:#08785f}
+.hidden{display:none!important}
+@media(max-width:520px){body{padding:8px}.container{padding:16px;margin:6px auto}button{flex:1}}
 </style>
 </head>
 <body>
-<div class="container">
+<main class="container">
   <h1>ARISAN SYARIAH</h1>
-  <p>Pelotingan Arisan Online</p>
+  <p class="subtitle">Pelotingan arisan online — hasil tersinkronisasi untuk semua peserta</p>
+  <div><span id="connection" class="status">Menghubungkan...</span></div>
 
-  <h3>Daftar Peserta</h3>
-  <textarea id="names" placeholder="Masukkan nama peserta, satu nama setiap baris"></textarea>
-  <br>
-  <button id="prepare">Muat Peserta</button>
+  <section class="panel">
+    <h3>Login Admin</h3>
+    <div id="loginArea">
+      <input id="email" type="email" autocomplete="username" placeholder="Email admin">
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password admin">
+      <div class="row"><button id="loginBtn">Login Admin</button></div>
+      <p class="small">Peserta cukup membuka alamat website ini. Login hanya diperlukan untuk mengelola arisan.</p>
+    </div>
+    <div id="adminArea" class="hidden">
+      <p id="adminLabel" class="small"></p>
+      <div class="row"><button id="logoutBtn" class="secondary">Logout</button></div>
+    </div>
+  </section>
 
-  <div class="wheel-wrap">
-    <div class="pointer"></div>
-    <canvas id="wheel" width="500" height="500"></canvas>
-  </div>
+  <section id="managePanel" class="panel hidden">
+    <h3>Kelola Peserta (Admin)</h3>
+    <textarea id="names" placeholder="Masukkan nama peserta, satu nama setiap baris"></textarea>
+    <div class="row">
+      <button id="prepareBtn">Simpan / Muat Peserta</button>
+      <button id="resetBtn" class="danger">Reset Arisan</button>
+    </div>
+    <p class="small">Memuat peserta baru akan mengganti daftar peserta aktif dan mengosongkan riwayat putaran.</p>
+  </section>
 
-  <button id="spin" disabled>MULAI SPIN</button>
-  <button id="reset">Reset</button>
+  <section>
+    <h3>Roda Pelotingan</h3>
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="600" height="600"></canvas>
+    </div>
+    <div class="row"><button id="spinBtn" disabled>MULAI SPIN</button></div>
+    <div id="winner" aria-live="polite">Menunggu data arisan...</div>
+    <p id="remainingCount" class="small">Sisa peserta: 0</p>
+  </section>
 
-  <div id="winner">Pemenang akan muncul di sini</div>
+  <section class="panel">
+    <h3>Daftar Peserta Tersisa</h3>
+    <div id="remainingNames" class="small">Belum ada peserta.</div>
+  </section>
+  <section class="panel">
+    <h3>Riwayat Pemenang</h3>
+    <ol id="history"></ol>
+    <p id="historyEmpty" class="small">Belum ada pemenang.</p>
+  </section>
+  <p class="small">Data disimpan di Firebase Realtime Database. Semua pengunjung dapat melihat perubahan secara langsung.</p>
+</main>
 
-  <h3>Riwayat Pemenang</h3>
-  <ol id="history"></ol>
-  <p class="note">Pemenang yang sudah terpilih tidak akan dipilih kembali.</p>
-</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
-<script>
-const canvas = document.getElementById("wheel");
+const firebaseConfig = {
+  apiKey: "AIzaSyB-z2fq8TqHk5HOBJXijjrVZtTvnx4vRxs",
+  authDomain: "arisanspinrealtime.firebaseapp.com",
+  databaseURL: "https://arisanspinrealtime-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "arisanspinrealtime",
+  storageBucket: "arisanspinrealtime.firebasestorage.app",
+  messagingSenderId: "806105133841",
+  appId: "1:806105133841:web:6d199beb6d001e0308d2b0"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const gameRef = ref(db, "arisan/current");
+
+const $ = id => document.getElementById(id);
+const canvas = $("wheel");
 const ctx = canvas.getContext("2d");
-const namesInput = document.getElementById("names");
-const spinButton = document.getElementById("spin");
-const winnerText = document.getElementById("winner");
-const historyList = document.getElementById("history");
-
-let remaining = [];
-let history = [];
-let rotation = 0;
+const colors = ["#08785f","#f3b63f","#2563eb","#db2777","#7c3aed","#0891b2","#65a30d","#ea580c"];
+let game = {remaining:[], winners:[], lastSpin:null};
+let currentUser = null;
 let spinning = false;
+let wheelRotation = 0;
+let lastSpinId = null;
+let wheelNames = [];
 
-const colors = [
-  "#138a72", "#f59e0b", "#2563eb", "#db2777",
-  "#7c3aed", "#0891b2", "#65a30d", "#ea580c"
-];
+function normalizeGame(data) {
+  if (!data || typeof data !== "object") return {remaining:[],winners:[],lastSpin:null};
+  return {
+    remaining: Array.isArray(data.remaining) ? data.remaining : [],
+    winners: Array.isArray(data.winners) ? data.winners : [],
+    lastSpin: data.lastSpin || null
+  };
+}
 
-function drawWheel() {
-  const total = remaining.length;
-  ctx.clearRect(0, 0, 500, 500);
-
-  if (!total) {
-    ctx.beginPath();
-    ctx.arc(250, 250, 235, 0, Math.PI * 2);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fill();
-    ctx.fillStyle = "#475569";
-    ctx.font = "bold 22px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("Masukkan peserta", 250, 250);
-    return;
+function drawWheel(names = wheelNames) {
+  const size = 600, center = 300, radius = 280;
+  ctx.clearRect(0,0,size,size);
+  if (!names.length) {
+    ctx.beginPath(); ctx.arc(center,center,radius,0,Math.PI*2);
+    ctx.fillStyle="#e2e8f0";ctx.fill();
+    ctx.fillStyle="#475569";ctx.font="bold 24px Arial";ctx.textAlign="center";
+    ctx.fillText("Menunggu peserta",center,center);return;
   }
-
-  const arc = Math.PI * 2 / total;
-  ctx.save();
-  ctx.translate(250, 250);
-  ctx.rotate(rotation);
-
-  for (let i = 0; i < total; i++) {
-    const start = -Math.PI / 2 + i * arc;
-    const end = start + arc;
-
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, 235, start, end);
-    ctx.closePath();
-    ctx.fillStyle = colors[i % colors.length];
-    ctx.fill();
-    ctx.strokeStyle = "white";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-
-    ctx.save();
-    ctx.rotate(start + arc / 2);
-    ctx.textAlign = "right";
-    ctx.fillStyle = "white";
-    ctx.font = "bold 16px Arial";
-    let label = remaining[i];
-    if (label.length > 18) label = label.slice(0, 16) + "...";
-    ctx.fillText(label, 215, 6);
-    ctx.restore();
-  }
-
-  ctx.beginPath();
-  ctx.arc(0, 0, 35, 0, Math.PI * 2);
-  ctx.fillStyle = "white";
-  ctx.fill();
+  const arc = Math.PI*2/names.length;
+  ctx.save();ctx.translate(center,center);ctx.rotate(wheelRotation);
+  names.forEach((name,i)=>{
+    const start=-Math.PI/2+i*arc,end=start+arc;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,radius,start,end);ctx.closePath();
+    ctx.fillStyle=colors[i%colors.length];ctx.fill();
+    ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();
+    ctx.save();ctx.rotate(start+arc/2);ctx.textAlign="right";ctx.fillStyle="#fff";
+    ctx.font=names.length>16?"bold 12px Arial":"bold 16px Arial";
+    let label=String(name);if(label.length>20)label=label.slice(0,18)+"…";
+    ctx.fillText(label,radius-18,5);ctx.restore();
+  });
+  ctx.beginPath();ctx.arc(0,0,38,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();
   ctx.restore();
 }
 
-function loadParticipants() {
-  if (spinning) return;
-
-  const names = namesInput.value
-    .split("\n")
-    .map(name => name.trim())
-    .filter(name => name !== "");
-
-  if (names.length < 2) {
-    alert("Masukkan minimal dua nama peserta.");
-    return;
+function animateSpin(snapshot, selectedIndex, spinId) {
+  if (!Array.isArray(snapshot) || !snapshot.length || selectedIndex < 0 || selectedIndex >= snapshot.length) {
+    wheelNames = game.remaining.slice();drawWheel();return;
   }
-
-  remaining = [...new Set(names)];
-  history = [];
-  historyList.innerHTML = "";
-  rotation = 0;
-  winnerText.textContent = "Peserta siap diputar!";
-  spinButton.disabled = false;
-  drawWheel();
-}
-
-function spin() {
-  if (spinning || remaining.length === 0) return;
-
-  spinning = true;
-  spinButton.disabled = true;
-
-  const selected = Math.floor(Math.random() * remaining.length);
-  const arc = Math.PI * 2 / remaining.length;
-  const desired = -(selected + 0.5) * arc;
-  const current = rotation % (Math.PI * 2);
-  const extra = 8 * Math.PI * 2;
-  const delta = extra + ((desired - current) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-  const startRotation = rotation;
-  const targetRotation = rotation + delta;
-  const duration = 5000;
-  const startTime = performance.now();
-
-  function animate(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const ease = 1 - Math.pow(1 - progress, 4);
-    rotation = startRotation + delta * ease;
-    drawWheel();
-
-    if (progress < 1) {
-      requestAnimationFrame(animate);
-    } else {
-      rotation = targetRotation;
-      const winner = remaining[selected];
-      winnerText.textContent = "Pemenang: " + winner;
-      history.push(winner);
-
-      const item = document.createElement("li");
-      item.textContent = winner;
-      historyList.appendChild(item);
-
-      remaining.splice(selected, 1);
-      spinning = false;
-      spinButton.disabled = remaining.length === 0;
-      drawWheel();
-
-      if (remaining.length === 0) {
-        winnerText.textContent += " — Semua peserta sudah terpilih!";
-      }
+  spinning = true;$("spinBtn").disabled = true;
+  wheelNames = snapshot.slice();
+  const arc=2*Math.PI/snapshot.length;
+  const desired=-(selectedIndex+0.5)*arc;
+  const current=wheelRotation%(2*Math.PI);
+  const delta=8*2*Math.PI+((desired-current)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+  const start=wheelRotation, duration=4800, startTime=performance.now();
+  function frame(now){
+    const p=Math.min((now-startTime)/duration,1);
+    const eased=1-Math.pow(1-p,4);
+    wheelRotation=start+delta*eased;drawWheel();
+    if(p<1){requestAnimationFrame(frame);}
+    else{
+      wheelRotation=start+delta;
+      wheelNames=game.remaining.slice();drawWheel();
+      spinning=false;render();
     }
   }
-
-  requestAnimationFrame(animate);
+  requestAnimationFrame(frame);
 }
 
-function resetAll() {
-  if (spinning) return;
-  remaining = [];
-  history = [];
-  rotation = 0;
-  namesInput.value = "";
-  historyList.innerHTML = "";
-  winnerText.textContent = "Pemenang akan muncul di sini";
-  spinButton.disabled = true;
-  drawWheel();
+function render() {
+  $("connection").textContent = "Terhubung — data real-time";
+  $("remainingCount").textContent = `Sisa peserta: ${game.remaining.length}`;
+  $("remainingNames").textContent = game.remaining.length ? game.remaining.join(", ") : "Belum ada peserta tersisa.";
+  $("history").innerHTML = "";
+  game.winners.forEach((entry,index)=>{
+    const li=document.createElement("li");
+    const name=typeof entry==="string"?entry:entry.name;
+    const date=typeof entry==="string"?"":(entry.time?` — ${new Date(entry.time).toLocaleString("id-ID")}`:"");
+    li.textContent=`Putaran ${index+1}: ${name}${date}`;
+    $("history").appendChild(li);
+  });
+  $("historyEmpty").classList.toggle("hidden",game.winners.length>0);
+  if(!spinning){
+    wheelNames=game.remaining.slice();
+    drawWheel();
+    if(game.winners.length){
+      const last=game.winners[game.winners.length-1];
+      $("winner").textContent="Pemenang terakhir: "+(typeof last==="string"?last:last.name);
+    } else $("winner").textContent=game.remaining.length?"Peserta siap diputar!":"Belum ada peserta.";
+  }
+  $("spinBtn").disabled=!currentUser || spinning || game.remaining.length===0;
+  $("managePanel").classList.toggle("hidden",!currentUser);
 }
 
-document.getElementById("prepare").addEventListener("click", loadParticipants);
-spinButton.addEventListener("click", spin);
-document.getElementById("reset").addEventListener("click", resetAll);
+onValue(gameRef, snapshot=>{
+  const next=normalizeGame(snapshot.val());
+  const incoming=next.lastSpin;
+  const shouldAnimate=incoming && incoming.id && incoming.id!==lastSpinId;
+  game=next;
+  if(incoming?.id) lastSpinId=incoming.id;
+  if(shouldAnimate){
+    $("winner").textContent="Roda sedang berputar...";
+    animateSpin(incoming.before,incoming.selectedIndex,incoming.id);
+  } else {
+    wheelNames=game.remaining.slice();render();
+  }
+}, error=>{
+  $("connection").textContent="Gagal membaca database";
+  $("winner").textContent="Periksa aturan akses Firebase Realtime Database.";
+  console.error(error);
+});
 
-drawWheel();
+onAuthStateChanged(auth,user=>{
+  currentUser=user;
+  $("loginArea").classList.toggle("hidden",!!user);
+  $("adminArea").classList.toggle("hidden",!user);
+  $("adminLabel").textContent=user?`Login sebagai ${user.email}`:"";
+  render();
+});
+
+$("loginBtn").addEventListener("click",async()=>{
+  const email=$("email").value.trim(),password=$("password").value;
+  if(!email||!password){alert("Masukkan email dan password admin.");return;}
+  $("loginBtn").disabled=true;
+  try{await signInWithEmailAndPassword(auth,email,password);$("password").value="";}
+  catch(error){alert("Login gagal: "+error.message);}
+  finally{$("loginBtn").disabled=false;}
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  try{await signOut(auth);}catch(error){alert("Gagal logout: "+error.message);}
+});
+
+$("prepareBtn").addEventListener("click",async()=>{
+  if(!currentUser)return;
+  const names=$("names").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const unique=[...new Set(names)];
+  if(unique.length<2){alert("Masukkan minimal dua nama peserta yang berbeda.");return;}
+  if(!confirm(`Simpan ${unique.length} peserta dan mulai daftar arisan baru? Riwayat lama akan diganti.`))return;
+  try{
+    await set(gameRef,{remaining:unique,winners:[],lastSpin:null,updatedAt:Date.now()});
+    $("names").value="";
+    $("winner").textContent="Daftar peserta berhasil disimpan.";
+  }catch(error){alert("Tidak dapat menyimpan data. Periksa login dan aturan Firebase: "+error.message);}
+});
+
+$("spinBtn").addEventListener("click",async()=>{
+  if(!currentUser||spinning||!game.remaining.length)return;
+  const before=game.remaining.slice();
+  const selectedIndex=Math.floor(Math.random()*before.length);
+  const winner=before[selectedIndex];
+  const after=before.filter((_,i)=>i!==selectedIndex);
+  const spinId=`${Date.now()}-${Math.random().toString(36).slice(2,9)}`;
+  const nextWinners=[...game.winners,{name:winner,time:Date.now()}];
+  $("spinBtn").disabled=true;
+  try{
+    // Simpan hasil terlebih dahulu agar seluruh perangkat menerima hasil yang sama.
+    await set(gameRef,{remaining:after,winners:nextWinners,lastSpin:{id:spinId,before,selectedIndex,winner},updatedAt:Date.now()});
+  }catch(error){
+    alert("Spin gagal disimpan. Periksa koneksi, login admin, dan aturan Firebase: "+error.message);
+    $("spinBtn").disabled=false;
+  }
+});
+
+$("resetBtn").addEventListener("click",async()=>{
+  if(!currentUser)return;
+  if(!confirm("Yakin menghapus seluruh peserta aktif dan riwayat pemenang?"))return;
+  try{await set(gameRef,{remaining:[],winners:[],lastSpin:null,updatedAt:Date.now()});}
+  catch(error){alert("Reset gagal: "+error.message);}
+});
+
+drawWheel([]);
 </script>
 </body>
 </html>
